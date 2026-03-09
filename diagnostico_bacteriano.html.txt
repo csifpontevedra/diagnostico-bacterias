@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦠 Algoritmo de Identificación Bacteriana</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            flex: 1;
+            margin: 0 10px;
+        }
+
+        .stat-box h3 {
+            color: #2a5298;
+            margin-bottom: 10px;
+        }
+
+        .stat-box .number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .main-content {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .algorithm {
+            flex: 2;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .sidebar {
+            flex: 1;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .bacteria-list {
+            list-style: none;
+        }
+
+        .bacteria-item {
+            background: white;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .bacteria-item:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .bacteria-item h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .bacteria-item p {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .cost {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .time {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .gram-card {
+            background: #e3f2fd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .test-card {
+            background: #fff3e0;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .result-card {
+            background: #e8f5e9;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .decision-tree {
+            margin: 20px 0;
+        }
+
+        .branch {
+            margin-left: 20px;
+            padding-left: 20px;
+            border-left: 2px dashed #ccc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            margin-left: 5px;
+        }
+
+        .badge-cost {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-time {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .route-step {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🦠 Laboratorio de Microbiología Clínica</h1>
+            <p>Algoritmo de Identificación Bacteriana | Tiempo y Coste Optimizado</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-box">
+                <h3>Bacterias Identificables</h3>
+                <div class="number">12</div>
+            </div>
+            <div class="stat-box">
+                <h3>Prueba más rápida</h3>
+                <div class="number">10 min</div>
+                <small>Neisseria meningitidis</small>
+            </div>
+            <div class="stat-box">
+                <h3>Prueba más económica</h3>
+                <div class="number">10€</div>
+                <small>Neisseria meningitidis</small>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="algorithm">
+                <h2>🌳 Árbol de Decisión</h2>
+                <div class="decision-tree">
+                    <div class="gram-card">
+                        <strong>🔬 Paso 1: Tinción de Gram</strong>
+                        <span class="badge badge-cost">10€</span>
+                        <span class="badge badge-time">10 min</span>
+                    </div>
+                    
+                    <div class="branch">
+                        <div class="test-card">
+                            <strong>🧪 ¿Gram Positivo?</strong>
+                        </div>
+                        
+                        <div class="branch">
+                            <div class="test-card">
+                                <strong>SÍ ➡️ Catalasa</strong>
+                                <span class="badge badge-cost">+5€</span>
+                                <span class="badge badge-time">+1 min</span>
+                            </div>
+                            
+                            <div class="branch">
+                                <div class="test-card">
+                                    <strong>¿Catalasa Positiva?</strong>
+                                </div>
+                                
+                                <div class="branch">
+                                    <div class="test-card">
+                                        <strong>SÍ ➡️ Coagulasa</strong>
+                                        <span class="badge badge-cost">+20€</span>
+                                        <span class="badge badge-time">+2h</span>
+                                    </div>
+                                    
+                                    <div class="branch">
+                                        <div class="result-card" onclick="showRoute('s.aureus')">
+                                            <strong>✨ Staphylococcus aureus</strong>
+                                            <br>💰 Total: 35€ | ⏱️ 2h 11min
+                                        </div>
+                                        <div class="result-card" onclick="showRoute('s.epidermidis')">
+                                            <strong>✨ Staphylococcus epidermidis</strong>
+                                            <br>💰 Total: 35€ | ⏱️ 2h 11min
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="branch">
+                                    <div class="test-card">
+                                        <strong>NO ➡️ Agar Sangre</strong>
+                                        <span class="badge badge-cost">+30€</span>
+                                        <span class="badge badge-time">+24h</span>
+                                    </div>
+                                    
+                                    <div class="branch">
+                                        <div class="result-card" onclick="showRoute('s.pyogenes')">
+                                            <strong>✨ Streptococcus pyogenes</strong>
+                                            <br>💰 Total: 45€ | ⏱️ 24h 11min
+                                        </div>
+                                        
+                                        <div class="test-card">
+                                            <strong>α-hemólisis ➡️ Optoquina</strong>
+                                            <span class="badge badge-cost">+25€</span>
+                                            <span class="badge badge-time">+24h</span>
+                                        </div>
+                                        
+                                        <div class="branch">
+                                            <div class="result-card" onclick="showRoute('s.pneumoniae')">
+                                                <strong>✨ Streptococcus pneumoniae</strong>
+                                                <br>💰 Total: 70€ | ⏱️ 48h 11min
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="test-card">
+                                            <strong>γ-hemólisis ➡️ Bilis Esculina</strong>
+                                            <span class="badge badge-cost">+35€</span>
+                                            <span class="badge badge-time">+24h</span>
+                                        </div>
+                                        
+                                        <div class="branch">
+                                            <div class="result-card" onclick="showRoute('e.faecalis')">
+                                                <strong>✨ Enterococcus faecalis</strong>
+                                                <br>💰 Total: 80€ | ⏱️ 48h 11min
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="branch">
+                            <div class="test-card">
+                                <strong>NO ➡️ Oxidasa</strong>
+                                <span class="badge badge-cost">+5€</span>
+                                <span class="badge badge-time">+1 min</span>
+                            </div>
+                            
+                            <div class="branch">
+                                <div class="result-card" onclick="showRoute('p.aeruginosa')">
+                                    <strong>✨ Pseudomonas aeruginosa</strong>
+                                    <br>💰 Total: 15€ | ⏱️ 11min
+                                </div>
+                                
+                                <div class="test-card">
+                                    <strong>Oxidasa - ➡️ MacConkey</strong>
+                                    <span class="badge badge-cost">+30€</span>
+                                    <span class="badge badge-time">+24h</span>
+                                </div>
+                                
+                                <div class="branch">
+                                    <div class="test-card">
+                                        <strong>Lactosa + ➡️ Movilidad</strong>
+                                        <span class="badge badge-cost">+10€</span>
+                                        <span class="badge badge-time">+5min</span>
+                                    </div>
+                                    
+                                    <div class="branch">
+                                        <div class="result-card" onclick="showRoute('e.coli')">
+                                            <strong>✨ Escherichia coli</strong>
+                                            <br>💰 Total: 55€ | ⏱️ 24h 16min
+                                        </div>
+                                        <div class="result-card" onclick="showRoute('k.pneumoniae')">
+                                            <strong>✨ Klebsiella pneumoniae</strong>
+                                            <br>💰 Total: 55€ | ⏱️ 24h 16min
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="test-card">
+                                        <strong>Lactosa - ➡️ Movilidad</strong>
+                                        <span class="badge badge-cost">+10€</span>
+                                        <span class="badge badge-time">+5min</span>
+                                    </div>
+                                    
+                                    <div class="branch">
+                                        <div class="result-card" onclick="showRoute('salmonella')">
+                                            <strong>✨ Salmonella spp</strong>
+                                            <br>💰 Total: 55€ | ⏱️ 24h 16min
+                                        </div>
+                                        <div class="result-card" onclick="showRoute('shigella')">
+                                            <strong>✨ Shigella spp</strong>
+                                            <br>💰 Total: 55€ | ⏱️ 24h 16min
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <h2>🔬 Bacterias</h2>
+                <input type="text" class="search-box" placeholder="Buscar bacteria..." id="searchInput">
+                
+                <ul class="bacteria-list" id="bacteriaList">
+                    <li class="bacteria-item" style="border-left-color: #4caf50;" onclick="showRoute('s.aureus')">
+                        <h4>Staphylococcus aureus</h4>
+                        <p><span class="cost">💰 35€</span> | <span class="time">⏱️ 2h 11min</span></p>
+                    </li>
+                    <li class="bacteria-item" style="border-left-color: #4caf50;" onclick="showRoute('s.epidermidis')">
+                        <h4>Staphylococcus epidermidis</h4>
+                        <p><span class="cost">💰 35€</span> | <span class="time">⏱️ 2h 11min</span></p>
+                    </li>
+                    <li class="bacteria-item" style="border-left-color: #ff9800;" onclick="showRoute('s.pyogenes')">
+                        <h4>Streptococcus pyogenes</h4>
+                        <p><span class="cost">💰 45€</span> | <span class="time">⏱️ 24h 11min</span></p>
+                    </li>
+                    <li class="bacteria-item" style="border-left-color: #ff9800;" onclick="showRoute('s.pneumoniae')">
+                        <h4>Streptococcus pneumoniae</h4>
+                        <p><span class="cost">💰 70€</span> | <span class="time">⏱️ 48h 11min</span></p>
+                    </li>
+                    <li class="bacteria-item" style="border-left-color: #f44336;" onclick="showRoute('e.faecalis')">
+                        <h4>Enterococcus faecalis</h4>
+                        <p><span class="cost">💰 80€</span> | <span class="time">⏱️ 48h 11min</span></p>
+                    </li>
+                    <li class="bacteria-item" style="border-left-color: #9c27b0;" onclick="showRoute('e.coli')">
+                        <h4>Escherichia coli</h4>
+                        <p><span class="cost">💰 55€</span> | <span class="time">⏱️ 24h 16min</span></p>
+                    </li>
+                    <li class="bacteria-item" style="border-left-color: #9c27b0;" onclick="showRoute('k.pneumoniae')">
+                        <h4>Klebsiella pneumoniae</h4>
+                        <p><span class="cost">💰 55€</span> | <span class="time">⏱️ 24h 16min</span></p>
+                    </li>
+                    <li class="bacteria-item" style="border-left-color: #2196f3;" onclick="showRoute('p.aeruginosa')">
+                        <h4>Pseudomonas aeruginosa</h4>
+                        <p><span class="cost">💰 15€</span> | <span class="time">⏱️ 11min</span></p>
+                    </li>
+                    <li class="bacteria-item" style="border-left-color: #00bcd4;" onclick="showRoute('n.meningitidis')">
+                        <h4>Neisseria meningitidis</h4>
+                        <p><span class="cost">💰 10€</span> | <span class="time">⏱️ 10min</span></p>
+                    </li>
+                    <li class="bacteria-item" style="border-left-color: #795548;" onclick="showRoute('c.perfringens')">
+                        <h4>Clostridium perfringens</h4>
+                        <p><span class="cost">💰 90€</span> | <span class="time">⏱️ 48h 31min</span></p>
+                    </li>
+                    <li class="bacteria-item" style="border-left-color: #607d8b;" onclick="showRoute('salmonella')">
+                        <h4>Salmonella spp</h4>
+                        <p><span class="cost">💰 55€</span> | <span class="time">⏱️ 24h 16min</span></p>
+                    </li>
+                    <li class="bacteria-item" style="border-left-color: #607d8b;" onclick="showRoute('shigella')">
+                        <h4>Shigella spp</h4>
+                        <p><span class="cost">💰 55€</span> | <span class="time">⏱️ 24h 16min</span></p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para mostrar ruta -->
+    <div class="modal" id="routeModal">
+        <div class="modal-content">
+            <h2>🦠 Ruta de Identificación</h2>
+            <div id="routeContent"></div>
+            <button class="btn" onclick="closeModal()" style="margin-top: 20px;">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        const routes = {
+            's.aureus': [
+                '🔬 Tinción de Gram (10€, 10 min) → Gram Positivo',
+                '🧪 Catalasa (5€, 1 min) → Positiva',
+                '🩸 Coagulasa (20€, 2h) → Positiva',
+                '✨ RESULTADO: Staphylococcus aureus (💰 35€, ⏱️ 2h 11min)'
+            ],
+            's.epidermidis': [
+                '🔬 Tinción de Gram (10€, 10 min) → Gram Positivo',
+                '🧪 Catalasa (5€, 1 min) → Positiva',
+                '🩸 Coagulasa (20€, 2h) → Negativa',
+                '✨ RESULTADO: Staphylococcus epidermidis (💰 35€, ⏱️ 2h 11min)'
+            ],
+            's.pyogenes': [
+                '🔬 Tinción de Gram (10€, 10 min) → Gram Positivo',
+                '🧪 Catalasa (5€, 1 min) → Negativa',
+                '🩸 Agar Sangre (30€, 24h) → β-hemólisis',
+                '✨ RESULTADO: Streptococcus pyogenes (💰 45€, ⏱️ 24h 11min)'
+            ],
+            's.pneumoniae': [
+                '🔬 Tinción de Gram (10€, 10 min) → Gram Positivo',
+                '🧪 Catalasa (5€, 1 min) → Negativa',
+                '🩸 Agar Sangre (30€, 24h) → α-hemólisis',
+                '💊 Optoquina (25€, 24h) → Sensible',
+                '✨ RESULTADO: Streptococcus pneumoniae (💰 70€, ⏱️ 48h 11min)'
+            ],
+            'e.faecalis': [
+                '🔬 Tinción de Gram (10€, 10 min) → Gram Positivo',
+                '🧪 Catalasa (5€, 1 min) → Negativa',
+                '🩸 Agar Sangre (30€, 24h) → γ-hemólisis',
+                '🧫 Bilis Esculina/NaCl (35€, 24h) → Positivo',
+                '✨ RESULTADO: Enterococcus faecalis (💰 80€, ⏱️ 48h 11min)'
+            ],
+            'c.perfringens': [
+                '🔬 Tinción de Gram (10€, 10 min) → Bacilo Gram Positivo',
+                '🔬 Tinción de Esporas (15€, 20 min) → Positivo',
+                '✨ RESULTADO: Clostridium perfringens (💰 90€, ⏱️ 48h 31min)'
+            ],
+            'e.coli': [
+                '🔬 Tinción de Gram (10€, 10 min) → Gram Negativo',
+                '🧪 Oxidasa (5€, 1 min) → Negativa',
+                '🥛 Agar MacConkey (30€, 24h) → Lactosa +',
+                '🚶 Movilidad (10€, 5 min) → Móvil',
+                '✨ RESULTADO: Escherichia coli (💰 55€, ⏱️ 24h 16min)'
+            ],
+            'k.pneumoniae': [
+                '🔬 Tinción de Gram (10€, 10 min) → Gram Negativo',
+                '🧪 Oxidasa (5€, 1 min) → Negativa',
+                '🥛 Agar MacConkey (30€, 24h) → Lactosa +',
+                '🚶 Movilidad (10€, 5 min) → Inmóvil',
+                '✨ RESULTADO: Klebsiella pneumoniae (💰 55€, ⏱️ 24h 16min)'
+            ],
+            'p.aeruginosa': [
+                '🔬 Tinción de Gram (10€, 10 min) → Gram Negativo',
+                '🧪 Oxidasa (5€, 1 min) → Positiva',
+                '✨ RESULTADO: Pseudomonas aeruginosa (💰 15€, ⏱️ 11min)'
+            ],
+            'n.meningitidis': [
+                '🔬 Tinción de Gram (10€, 10 min) → Diplococo Gram Negativo',
+                '✨ RESULTADO: Neisseria meningitidis (💰 10€, ⏱️ 10min)'
+            ],
+            'salmonella': [
+                '🔬 Tinción de Gram (10€, 10 min) → Gram Negativo',
+                '🧪 Oxidasa (5€, 1 min) → Negativa',
+                '🥛 Agar MacConkey (30€, 24h) → Lactosa -',
+                '🚶 Movilidad (10€, 5 min) → Móvil',
+                '✨ RESULTADO: Salmonella spp (💰 55€, ⏱️ 24h 16min)'
+            ],
+            'shigella': [
+                '🔬 Tinción de Gram (10€, 10 min) → Gram Negativo',
+                '🧪 Oxidasa (5€, 1 min) → Negativa',
+                '🥛 Agar MacConkey (30€, 24h) → Lactosa -',
+                '🚶 Movilidad (10€, 5 min) → Inmóvil',
+                '✨ RESULTADO: Shigella spp (💰 55€, ⏱️ 24h 16min)'
+            ]
+        };
+
+        function showRoute(bacteria) {
+            const modal = document.getElementById('routeModal');
+            const content = document.getElementById('routeContent');
+            
+            let html = '<div style="margin: 20px 0;">';
+            routes[bacteria].forEach(step => {
+                html += `<div class="route-step">${step}</div>`;
+            });
+            html += '</div>';
+            
+            content.innerHTML = html;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('routeModal').style.display = 'none';
+        }
+
+        // Búsqueda en tiempo real
+        document.getElementById('searchInput').addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            const items = document.querySelectorAll('.bacteria-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
